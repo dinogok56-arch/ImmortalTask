@@ -1,0 +1,45 @@
+
+name: Build ImmortalTask APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip -o ImmortalTask-completo-corregido.zip -d /tmp/immortaltask
+          find /tmp/immortaltask -name settings.gradle.kts -print
+          PROJECT_DIR=$(find /tmp/immortaltask -name settings.gradle.kts -printf '%h\n' | head -1)
+          test -n "$PROJECT_DIR"
+          cp -a "$PROJECT_DIR/." .
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImmortalTask-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
