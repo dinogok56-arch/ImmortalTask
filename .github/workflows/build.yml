@@ -14,17 +14,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Extract project
         run: |
           unzip -o ImmortalTask-completo-corregido.zip -d /tmp/immortaltask
-          find /tmp/immortaltask -name settings.gradle.kts -print
-          PROJECT_DIR=$(find /tmp/immortaltask -name settings.gradle.kts -printf '%h\n' | head -1)
-          test -n "$PROJECT_DIR"
-          cp -a "$PROJECT_DIR/." .
+          cp -a /tmp/immortaltask/. .
+          test -f settings.gradle.kts
+          test -f app/build.gradle.kts
 
-      - name: Setup Java
+      - name: Setup Java 17
         uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -32,6 +32,11 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Generate Gradle Wrapper
+        run: gradle wrapper --gradle-version 9.6.0 --distribution-type bin
 
       - name: Build APK
         run: |
@@ -43,3 +48,4 @@ jobs:
         with:
           name: ImmortalTask-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
